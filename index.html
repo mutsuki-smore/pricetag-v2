@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>値札作成メーカー｜Tokyo Family Marche（叩き台）</title>
+<style id="pageStyle">@page { size: 210mm 297mm; margin: 0; }</style>
+<style>
+:root{
+  --ui:#D9731A; --ui-dark:#B85E10; --ui-light:#FDF0E1; --ui-soft:#FFF8F0; --ui-line:#F0BE8A;
+  --warn-bg:#fff6c7; --warn-bd:#e6c200; --danger:#b3261e;
+  --font:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic","YuGothic","Meiryo",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);font-size:16px;color:#222;background:#FBF6EF;line-height:1.6}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+header.app{background:var(--ui);color:#fff;padding:12px 16px}
+header.app h1{margin:0;font-size:20px}
+header.app p{margin:2px 0 0;font-size:13px;opacity:.85}
+nav.tabs{display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #ddd;overflow-x:auto;position:sticky;top:0;z-index:20}
+nav.tabs button{flex:0 0 auto;min-height:48px;padding:0 16px;border:2px solid var(--ui-line);background:#fff;border-radius:10px;font-weight:bold;cursor:pointer}
+nav.tabs button.on{background:var(--ui);border-color:var(--ui);color:#fff}
+main{max-width:1280px;margin:0 auto;padding:16px}
+section.tab{display:none}
+section.tab.on{display:block}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{margin:0 0 8px;font-size:18px}
+.split{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){
+  .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .sticky{position:sticky;top:76px;align-self:start}
+}
+label.f{display:block;font-weight:bold;margin:14px 0 4px}
+label.f small{font-weight:normal;color:#666;margin-left:6px}
+.req{background:var(--danger);color:#fff;font-size:12px;padding:1px 6px;border-radius:4px;margin-left:6px}
+input[type=checkbox],input[type=radio]{accent-color:var(--ui)}
+input[type=text],input[type=number],textarea,select{width:100%;padding:10px 12px;border:2px solid #ccc;border-radius:8px;background:#fff}
+textarea{resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ui)}
+.hint{font-size:13px;color:#666;margin-top:2px}
+.btn{min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ui);background:#fff;color:var(--ui);font-weight:bold;cursor:pointer}
+.btn.primary{background:var(--ui);color:#fff}
+.btn.primary:hover{background:var(--ui-dark);border-color:var(--ui-dark)}
+.btn.big{min-height:56px;font-size:18px;padding:0 24px}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.btn.small{min-height:40px;padding:0 12px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.warn{background:var(--warn-bg);border:2px solid var(--warn-bd);border-radius:8px;padding:8px 10px;margin-top:6px;font-size:14px}
+.warn b{color:#7a5a00}
+.check{display:flex;gap:10px;align-items:center;background:var(--ui-soft);border:2px dashed var(--ui-line);border-radius:8px;padding:10px;margin-top:8px;cursor:pointer;font-size:15px}
+.check input{width:24px;height:24px;flex:0 0 auto}
+.check.done{background:var(--ui-light);border-style:solid;border-color:var(--ui)}
+.variant{border:2px solid #ddd;border-radius:10px;padding:12px;margin-top:10px;background:#fcfcfa}
+.variant .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.variant .vgrid label{font-size:14px;font-weight:bold}
+.variant .vhead{display:flex;justify-content:space-between;align-items:center;font-weight:bold}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{display:flex;align-items:center;gap:6px;border:2px solid #ccc;border-radius:8px;padding:8px 12px;cursor:pointer;background:#fff}
+.radios input{width:20px;height:20px}
+.radios label.on{border-color:var(--ui);background:var(--ui-light)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin-top:6px}
+.agrid label{display:flex;align-items:center;gap:6px;border:1px solid #ccc;border-radius:6px;padding:6px 8px;font-size:14px;background:#fff;cursor:pointer}
+.agrid input{width:20px;height:20px}
+.agrid label.on{background:#fde9dc;border-color:#d97a46}
+.agroup{font-size:14px;font-weight:bold;margin-top:10px}
+.pv-area{background:#EFE6DA;border-radius:12px;padding:12px}
+.pv-item{margin-bottom:14px}
+.pv-item .pv-cap{font-size:13px;color:#555;margin-bottom:4px}
+.pv-wrap{position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.18);background:#fff}
+.pv-wrap>.scaled{transform-origin:0 0;position:absolute;left:0;top:0}
+.list-item{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
+.list-item .nm{font-weight:bold;font-size:17px}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin-right:4px;font-weight:bold}
+.badge.y{background:var(--warn-bg);border:1px solid var(--warn-bd);color:#7a5a00}
+.badge.g{background:#e3f4ea;color:#256b48;border:1px solid #9fd1b5}
+.badge.r{background:#fde7e5;color:var(--danger);border:1px solid #f0aaa4}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
+table.t th{background:#f3f3f0}
+.scroll{overflow-x:auto}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:8px;border:2px solid #ccc;background:#fff;font-size:20px;font-weight:bold;cursor:pointer}
+.qty input{width:64px;text-align:center}
+.steps{margin:0;padding-left:1.3em}
+.steps li{margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:999px;font-weight:bold;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99}
+#toast.show{opacity:.92}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{border:2px solid #ccc;border-radius:8px;padding:4px;background:#fff;cursor:pointer;display:flex;gap:2px}
+.swatches span{display:block;width:22px;height:22px;border-radius:4px}
+.colors{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.colors input[type=color]{width:64px;height:44px;border:2px solid #ccc;border-radius:8px;padding:2px}
+.muted{color:#666;font-size:14px}
+.sheet-pv{margin-bottom:12px}
+
+/* ===== 値札POP 本体（印刷と同じ部品・mm指定／基準PDFの寸法に合わせる） ===== */
+.tag{width:105mm;height:74mm;position:relative;background:#fff;color:var(--m);font-family:var(--font);overflow:hidden;line-height:1.2}
+.tag *{box-sizing:border-box}
+.tag .bub{position:absolute;left:5.2mm;top:4.1mm;width:94.7mm;height:11.2mm;background:var(--bub);border-radius:1.6mm}
+.tag .tail{position:absolute;left:12.3mm;top:15.2mm;width:0;height:0;border-left:1.4mm solid transparent;border-right:1.4mm solid transparent;border-top:1.8mm solid var(--bub)}
+.tag .bub-in{position:absolute;left:7.9mm;top:4.1mm;width:90mm;height:11.2mm;display:flex;flex-direction:column;justify-content:center}
+.tag .catch{font-weight:bold;line-height:1.25;white-space:nowrap;overflow:hidden;color:var(--m)}
+.tag .en{font-weight:bold;color:var(--a2);white-space:nowrap;overflow:hidden;line-height:1.3;margin-top:.3mm}
+.tag .maker{position:absolute;left:5mm;top:18.2mm;width:95mm;font-weight:bold;white-space:nowrap;overflow:hidden;line-height:1.25}
+.tag .nmrow{position:absolute;left:5mm;top:21.4mm;width:95mm;height:5mm;display:flex;align-items:center;gap:1mm}
+.tag .star{color:var(--a);font-size:10pt;line-height:1;flex:0 0 auto}
+.tag .name{font-weight:bold;white-space:nowrap;overflow:hidden;line-height:1.2;flex:1 1 auto;min-width:0}
+.tag .mark{flex:0 0 auto;border:.25mm solid var(--m);border-radius:2.5mm;padding:.4mm 1.6mm;font-size:5.5pt;font-weight:bold;white-space:nowrap;line-height:1.2}
+.tag .mark-img{height:5mm;width:auto;display:block;flex:0 0 auto}
+.tag .prrow{position:absolute;right:5mm;top:26.6mm;height:8mm;display:flex;align-items:baseline;justify-content:flex-end;white-space:nowrap}
+.tag .vol{font-size:6pt;margin-right:2mm}
+.tag .num{font-weight:bold;line-height:1;letter-spacing:.01em;font-feature-settings:"tnum"}
+.tag .zei{font-size:5.5pt;margin-left:2mm}
+.tag .dash{position:absolute;left:5mm;top:36.6mm;width:95mm;height:0;border-top:.3mm dashed var(--dash)}
+.tag .lower{position:absolute;left:5mm;top:38.4mm;width:95mm;bottom:3mm;display:flex;flex-direction:column}
+.tag .desc{line-height:1.53;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.tag .alrow{display:flex;align-items:flex-start;gap:1.8mm;margin-top:1.2mm}
+.tag .chip{flex:0 0 auto;background:var(--m);color:#fff;font-weight:bold;font-size:5.6pt;border-radius:.7mm;padding:.5mm 1.1mm;line-height:1.3;white-space:nowrap}
+.tag .altx{line-height:1.45;padding-top:.45mm;overflow-wrap:anywhere;min-width:0}
+.tag .pills{display:flex;gap:1.5mm;margin-top:1.1mm}
+.tag .pill{border:.3mm solid var(--m);border-radius:2.3mm;font-weight:bold;font-size:6pt;padding:.7mm 2.2mm;line-height:1.25;white-space:nowrap}
+.tag .pill.thin{font-weight:normal;font-size:5.5pt}
+
+/* ===== 印刷用シート（A4） ===== */
+.sheet{width:210mm;height:296.5mm;position:relative;background:#fff;overflow:hidden}
+.sheet .cell{position:absolute;width:105mm;height:74mm}
+.sheet .cut-v{position:absolute;top:0;bottom:0;left:105mm;border-left:.2mm dashed #999;width:0}
+.sheet .cut-h{position:absolute;left:0;right:0;height:0;border-top:.2mm dashed #999}
+.sheet .empty{position:absolute;width:105mm;height:74mm}
+#printArea{display:none}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  .sheet{break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>値札作成メーカー</h1>
+  <p>Tokyo Family Marche 有明店・府中店｜A7値札をA4に8枚ならべて印刷（叩き台）</p>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="edit" class="on">① 値札をつくる</button>
+  <button data-tab="list">② 保存した値札</button>
+  <button data-tab="print">③ 印刷・PDF</button>
+  <button data-tab="csv">まとめて読み込み</button>
+  <button data-tab="settings">設定</button>
+</nav>
+
+<main>
+<!-- ① つくる -->
+<section class="tab on" id="tab-edit">
+  <div class="split">
+    <div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 id="editTitle">新しい値札</h2>
+          <button class="btn small" id="btnNew">＋ 新しく作る</button>
+        </div>
+        <div id="editBanner"></div>
+        <div id="editor"></div>
+      </div>
+    </div>
+    <div class="sticky">
+      <div class="card">
+        <h2>プレビュー（実寸比）</h2>
+        <p class="muted" style="margin:0 0 8px">A7横（105×74mm）。印刷するとこの見た目・この大きさで出ます。</p>
+        <div class="pv-area" id="preview"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary big" id="btnSave">保存する</button>
+          <button class="btn big" id="btnSaveAsNew" style="display:none">別の値札として保存</button>
+          <button class="btn big" id="btnSaveNext">保存して次の値札をつくる</button>
+          <button class="btn big" id="btnSavePrint">保存して印刷へ</button>
+        </div>
+        <p class="hint" id="saveState"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ② リスト -->
+<section class="tab" id="tab-list">
+  <div class="card">
+    <h2>保存した値札</h2>
+    <p class="muted">このブラウザの中に保存されています。別の端末では見えません（設定→バックアップで移せます）。</p>
+    <input type="text" id="listSearch" placeholder="商品名・ブランドでさがす">
+    <div id="list"></div>
+  </div>
+</section>
+
+<!-- ③ 印刷 -->
+<section class="tab" id="tab-print">
+  <div class="split">
+    <div>
+      <div class="card">
+        <h2>印刷する値札をえらぶ</h2>
+        <p class="muted">枚数を入れた値札だけ印刷します。A4 1枚に8枚ならびます。</p>
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn small" id="selAll">全部1枚にする</button>
+          <button class="btn small" id="selNone">全部0枚にする</button>
+        </div>
+        <input type="text" id="printSearch" placeholder="商品名・ブランドでさがす">
+        <div id="printList"></div>
+      </div>
+      <div class="card">
+        <h2>印刷のしかた</h2>
+        <label class="f">何枚目の位置から印刷する？<small>使いかけの用紙を使うとき</small></label>
+        <select id="startPos"></select>
+        <label class="check" style="margin-top:12px"><input type="checkbox" id="cutLines" checked> 切り取り線を入れる</label>
+        <div class="warn" id="printWarn" style="display:none"></div>
+        <ol class="steps" style="margin-top:12px">
+          <li>下の「印刷する／PDFで保存」を押す</li>
+          <li>印刷画面で <b>用紙：A4</b>・<b>倍率：100%（実際のサイズ）</b>・<b>余白：なし</b>・<b>背景のグラフィック：ON</b></li>
+          <li>PDFにしたいときは、プリンターで「PDFに保存」をえらぶ</li>
+        </ol>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary big" id="btnPrint">印刷する／PDFで保存</button>
+          <button class="btn small" id="btnCalib">寸法チェック用紙を印刷</button>
+        </div>
+        <p class="hint">はじめて使うプリンターでは「寸法チェック用紙」で、四角が100mmになるか定規で確かめてください。</p>
+      </div>
+    </div>
+    <div class="sticky">
+      <div class="card">
+        <h2>A4のならび（プレビュー）</h2>
+        <p class="muted" id="sheetInfo"></p>
+        <div id="sheetPreview"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CSV -->
+<section class="tab" id="tab-csv">
+  <div class="card">
+    <h2>スプレッドシートからまとめて読み込む</h2>
+    <ol class="steps">
+      <li>「ひな形をダウンロード」した表に、商品を1行ずつ入れる（同じ商品の規格違いは、商品名を同じにして行を分ける）</li>
+      <li>スプレッドシートで範囲をコピーして、下の枠に貼り付ける（CSVファイルを選んでもOK）</li>
+      <li>「内容を確認する」→ よければ「取り込む」</li>
+    </ol>
+    <div class="row" style="margin:8px 0">
+      <button class="btn small" id="btnTemplate">ひな形をダウンロード（CSV）</button>
+      <label class="btn small" style="display:inline-flex;align-items:center">CSVファイルを選ぶ<input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" style="display:none"></label>
+    </div>
+    <p class="hint">列：ひとこと／英語のひとこと／産地・メーカー／商品名／規格／内容量／価格（税込）／税率（8か10）／説明文（改行は \n）／アレルゲン（「・」区切り、無ければ「なし」）／保存方法／認定マーク（あり・なし）。1行目の見出しで列を判別します。</p>
+    <textarea id="csvText" rows="8" placeholder="ここに貼り付け"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="btnCsvParse">内容を確認する</button>
+    </div>
+    <div id="csvResult"></div>
+  </div>
+</section>
+
+<!-- 設定 -->
+<section class="tab" id="tab-settings">
+  <div class="card">
+    <h2>色（ふだん使う色）</h2>
+    <p class="muted">すべての値札に同じ色が使われます。</p>
+    <div class="colors">
+      <label>メインカラー（文字・価格）<br><input type="color" id="setMain"></label>
+      <label>アクセントカラー（吹き出し・★・点線）<br><input type="color" id="setAccent"></label>
+    </div>
+    <p class="muted" style="margin-bottom:4px">おすすめの組み合わせ</p>
+    <div class="swatches" id="swatches"></div>
+  </div>
+  <div class="card">
+    <h2>マタニティフード認定マーク</h2>
+    <p class="muted">正式なマーク画像（PNG）を登録すると、値札にその画像が出ます。未登録のときは文字の仮マークが出ます。</p>
+    <div class="row">
+      <label class="btn small" style="display:inline-flex;align-items:center">画像をえらぶ<input type="file" id="markFile" accept="image/*" style="display:none"></label>
+      <button class="btn small danger" id="markClear">画像を外す</button>
+    </div>
+    <div id="markPv" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <h2>バックアップ（別の端末に移す）</h2>
+    <div class="row">
+      <button class="btn small" id="btnExport">バックアップを書き出す</button>
+      <label class="btn small" style="display:inline-flex;align-items:center">バックアップを読み込む<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label>
+      <button class="btn small danger" id="btnWipe">全部消す</button>
+    </div>
+    <p class="hint" id="storageInfo"></p>
+  </div>
+</section>
+</main>
+
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+/* ========== 定数 ========== */
+const KEY = 'tfm-pricetag-v1';
+const DRAFT_KEY = 'tfm-pricetag-draft-v1';
+const MM = 96 / 25.4; // 1mm の px
+const TAG_W = 105, TAG_H = 74;
+
+// 2026年4月1日改正後（義務9品目・推奨20品目）。最新は消費者庁で要確認。
+const AL_REQ = ['えび','カシューナッツ','かに','くるみ','小麦','そば','卵','乳成分','落花生'];
+const AL_REC = ['アーモンド','あわび','いか','いくら','オレンジ','キウイフルーツ','牛肉','ごま','さけ','さば','大豆','鶏肉','バナナ','ピスタチオ','豚肉','マカダミアナッツ','もも','やまいも','りんご','ゼラチン'];
+const AL_ALL = [...AL_REQ, ...AL_REC];
+const AL_SYN = {'乳':'乳成分','牛乳':'乳成分','ピーナッツ':'落花生','落花生(ピーナッツ)':'落花生','たまご':'卵','玉子':'卵','鶏卵':'卵','キウイ':'キウイフルーツ','山芋':'やまいも','山いも':'やまいも','カシュー':'カシューナッツ','マカダミア':'マカダミアナッツ','鮭':'さけ','サケ':'さけ','鯖':'さば','サバ':'さば','胡麻':'ごま','ゴマ':'ごま','エビ':'えび','海老':'えび','カニ':'かに','蟹':'かに','クルミ':'くるみ','胡桃':'くるみ','ソバ':'そば','蕎麦':'そば','イカ':'いか','イクラ':'いくら','アワビ':'あわび','リンゴ':'りんご','林檎':'りんご','モモ':'もも','桃':'もも','牛':'牛肉','豚':'豚肉','鶏':'鶏肉','むぎ':'小麦','こむぎ':'小麦'};
+
+const AL_MODES = [
+  ['list','含まれるものを選ぶ'],
+  ['none','29品目は使っていない'],
+  ['back','「裏面をご確認ください」と書く'],
+  ['hide','欄を出さない'],
+];
+
+// NGワード（入力は止めない・黄色で注意）
+const NG = [
+  ['効く','効果効能の断定にあたるおそれ'],['効果','効果効能をうたう表現'],['効能','効果効能をうたう表現'],
+  ['治る','効果効能（治療）の断定'],['治す','効果効能（治療）の断定'],['予防','効果効能（予防）の表現'],['改善','効果効能の表現'],
+  ['眠り','睡眠への効果を連想させる表現'],['寝付き','睡眠への効果を連想させる表現'],['寝つき','睡眠への効果を連想させる表現'],['安眠','睡眠への効果を連想させる表現'],['熟睡','睡眠への効果を連想させる表現'],['快眠','睡眠への効果を連想させる表現'],
+  ['免疫','健康効果を連想させる表現'],['デトックス','健康効果を連想させる表現'],['痩せ','健康効果を連想させる表現'],['やせる','健康効果を連想させる表現'],['ダイエット','健康効果を連想させる表現'],
+  ['ここだけ','根拠のない限定表現（事実確認がない限り使わない）'],['ここでしか','根拠のない限定表現'],['当店だけ','根拠のない限定表現'],['当店限定','限定表現（事実確認をしてから）'],['限定','限定表現（事実確認をしてから）'],
+  ['no.1','根拠のない最上級表現'],['no1','根拠のない最上級表現'],['ナンバーワン','根拠のない最上級表現'],['一番','最上級表現（根拠の確認を）'],['日本一','根拠のない最上級表現'],['世界一','根拠のない最上級表現'],
+  ['最高','根拠のない最上級表現'],['最強','根拠のない最上級表現'],['最上','根拠のない最上級表現'],['究極','根拠のない最上級表現'],['完璧','断定表現'],['絶対','断定表現'],['100%','断定表現（根拠の確認を）'],['必ず','断定表現'],
+  ['安全','安全性の断定にあたるおそれ'],['無添加','何を使っていないか具体的に（食品添加物の不使用表示ガイドライン）'],
+  ['がつくった','製造者と販売者が違う商品では使わない'],['が作った','製造者と販売者が違う商品では使わない'],['が造った','製造者と販売者が違う商品では使わない'],
+];
+
+const SWATCHES = [
+  ['#52402A','#EA9521'],['#2F5D50','#E07A3F'],['#1F4E79','#E8A33D'],['#7A3E48','#5B8C5A'],['#333333','#D9534F'],['#3E6E9E','#F08A8A'],
+];
+
+/* ========== データ ========== */
+let db = { products: [], settings: { main: '#52402A', accent: '#EA9521', markImg: '' } };
+let draft = null;
+let dirty = false;
+const printQty = {}; // variantId -> 枚数
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function newVariant(){ return { id: uid(), label: '', volume: '', price: '', checked: false }; }
+const PRODUCT_DEFAULTS = { brand: '', name: '', catch: '', en: '', desc: '', star: true, storage: '常温保存', storageText: '', showTax: true,
+  tax: 8, source: '', allergenMode: 'list', allergens: [], allergenNote: '', allergenChecked: false, mark: false, updatedAt: 0 };
+function newProduct(){
+  return Object.assign(clone(PRODUCT_DEFAULTS), { id: uid(), variants: [newVariant()], color: { custom: false, main: db.settings.main, accent: db.settings.accent } });
+}
+// 古いデータに新しい項目を足す
+function normalize(p){
+  const o = Object.assign(clone(PRODUCT_DEFAULTS), p);
+  if(!o.color) o.color = { custom: false, main: db.settings.main, accent: db.settings.accent };
+  if(!Array.isArray(o.variants) || !o.variants.length) o.variants = [newVariant()];
+  return o;
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+function load(){
+  try{
+    const s = localStorage.getItem(KEY);
+    if(s){ const d = JSON.parse(s); db.products = d.products || []; Object.assign(db.settings, d.settings || {}); }
+    const dr = localStorage.getItem(DRAFT_KEY);
+    db.products = db.products.map(normalize);
+    if(dr){ const o = JSON.parse(dr); draft = o.draft ? normalize(o.draft) : null; dirty = !!o.dirty; }
+  }catch(e){ console.warn(e); }
+  if(!draft) draft = newProduct();
+}
+function persist(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch(e){ alert('保存できませんでした。ブラウザの保存容量がいっぱいか、保存が許可されていない可能性があります。設定→バックアップを書き出してから、不要な値札を削除してください。'); return false; }
+}
+function persistDraft(){ try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({draft, dirty})); }catch(e){} }
+
+/* ========== ユーティリティ ========== */
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function br(s){ return esc(s).replace(/\n/g,'<br>'); }
+function $(s, r=document){ return r.querySelector(s); }
+function $$(s, r=document){ return [...r.querySelectorAll(s)]; }
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 1800); }
+function nfkc(s){ return String(s ?? '').normalize('NFKC'); }
+function priceNum(p){ const n = nfkc(p).replace(/[^0-9]/g,''); return n === '' ? '' : String(parseInt(n,10)); }
+function fmtPrice(p){ const n = priceNum(p); return n === '' ? '—' : Number(n).toLocaleString('ja-JP'); }
+
+function ngCheck(text){
+  if(!text) return [];
+  const t = nfkc(text).toLowerCase();
+  const hits = [];
+  for(const [w, r] of NG){ if(t.includes(nfkc(w).toLowerCase())) hits.push({w, r}); }
+  // 「当店限定」と「限定」の重複などをまとめる
+  return hits.filter(h => !hits.some(o => o !== h && o.w.length > h.w.length && o.w.includes(h.w)));
+}
+function warnHtml(hits){
+  if(!hits.length) return '';
+  return '<div class="warn">⚠ <b>表現に注意</b>（入力はそのまま使えます。言い換えを検討してください）<br>' +
+    hits.map(h => `「${esc(h.w)}」… ${esc(h.r)}`).join('<br>') + '</div>';
+}
+function productWarnings(p){
+  return [...ngCheck(p.name), ...ngCheck(p.catch), ...ngCheck(p.en), ...ngCheck(p.brand), ...ngCheck(p.desc), ...ngCheck(p.allergenNote), ...p.variants.flatMap(v => ngCheck(v.label))];
+}
+function uncheckedCount(p){
+  let n = p.variants.filter(v => !v.checked).length;
+  if(p.allergenMode !== 'hide' && p.allergenMode !== 'back' && !p.allergenChecked) n++;
+  return n;
+}
+
+/* 文字の大きさを「文字数から」決める（画面でも印刷でも同じ結果になる） */
+function units(s){
+  let u = 0;
+  for(const ch of s){
+    const c = ch.codePointAt(0);
+    if(ch === ' ') u += 0.3;
+    else if(c < 0x80){
+      if(/[0-9]/.test(ch)) u += 0.6;
+      else if(/[,.:;'!|il()]/.test(ch)) u += 0.35;
+      else if(/[A-Z]/.test(ch) || ch === 'm' || ch === 'w') u += 0.72;
+      else u += 0.58;
+    }
+    else if(c >= 0xFF61 && c <= 0xFF9F) u += 0.5;
+    else u += 1;
+  }
+  return u;
+}
+function fitPt(text, wMm, hMm, lh, maxPt, minPt){
+  const lines = String(text || '').split('\n');
+  for(let pt = maxPt; pt > minPt; pt -= 0.5){
+    const per = wMm / (pt * 0.3528);
+    const need = lines.reduce((a, l) => a + Math.max(1, Math.ceil(units(l) * 1.06 / per)), 0);
+    const can = Math.floor(hMm / (lh * pt * 0.3528) + 0.02);
+    if(need <= can) return pt;
+  }
+  return minPt;
+}
+
+/* ========== 値札HTML（プレビューと印刷で共通） ========== */
+function hexRgb(h){ const m = String(h).replace('#',''); const n = parseInt(m.length === 3 ? m.split('').map(c => c + c).join('') : m, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function mix(h, toward, t){ const a = hexRgb(h), b = toward === 'white' ? [255,255,255] : [0,0,0]; return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')'; }
+const STORAGE_OPTS = ['常温保存','要冷蔵','要冷凍','直射日光・高温多湿を避けて保存',''];
+function tagHtml(p, v){
+  const col = db.settings;
+  const m = col.main, a = col.accent;
+  const vars = `--m:${esc(m)};--a:${esc(a)};--a2:${mix(a,'black',.13)};--bub:${mix(a,'white',.75)};--dash:${mix(a,'white',.42)}`;
+  // 吹き出し
+  const catchText = p.catch || '';
+  const hasEn = !!p.en;
+  const catchPt = fitPt(catchText, 89, hasEn ? 5.6 : 10, 1.25, 12.5, 7);
+  const enPt = fitPt(p.en, 89, 2.6, 1.2, 5.6, 4.2);
+  // 商品名の行
+  let mark = '';
+  if(p.mark) mark = db.settings.markImg ? `<img class="mark-img" src="${db.settings.markImg}" alt="認定マーク">` : '<span class="mark">マタニティフード認定</span>';
+  const nameText = (p.name || '商品名').replace(/\n/g,' ');
+  const nameW = 95 - (p.star ? 4.5 : 0) - (p.mark ? 22 : 0);
+  const namePt = fitPt(nameText, nameW, 4.6, 1.2, 9.5, 6);
+  const makerPt = fitPt(p.brand, 95, 2.6, 1.2, 6, 4.5);
+  // 価格の行
+  const priceText = '¥' + fmtPrice(v.price);
+  const volText = [v.label, v.volume].filter(Boolean).join(' ');
+  const pricePt = fitPt(priceText, 40, 7.5, 1, 18, 12);
+  // 下の段
+  const desc = p.desc || '';
+  let descPt = 7.2, descW = '63.5mm';
+  const lines72 = String(desc).split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(units(l) * 1.06 / (63.5 / (7.2 * 0.3528)))), 0);
+  if(desc && lines72 > 4){ descW = '95mm'; descPt = fitPt(desc, 95, 15.8, 1.53, 7.2, 5); }
+  let al = '';
+  if(p.allergenMode !== 'hide'){
+    let body = '';
+    if(p.allergenMode === 'list'){
+      const sel = AL_ALL.filter(x => (p.allergens || []).includes(x));
+      body = sel.length ? sel.join('・') : '—';
+    }else if(p.allergenMode === 'none') body = '特定原材料等29品目は使用していません';
+    else if(p.allergenMode === 'back') body = '商品裏面の表示をご確認ください';
+    if(p.allergenNote) body += '　' + p.allergenNote;
+    const alPt = fitPt(body, 77, 4.6, 1.45, 5.6, 4.3);
+    al = `<div class="alrow"><span class="chip">特定原材料等</span><span class="altx" style="font-size:${alPt}pt">${esc(body)}</span></div>`;
+  }
+  const storage = p.storage === 'other' ? (p.storageText || '') : (p.storage || '');
+  const pills = [];
+  if(storage) pills.push(`<span class="pill">${esc(storage)}</span>`);
+  return `<div class="tag" style="${vars}">
+    ${catchText || hasEn ? `<div class="bub"></div><div class="tail"></div><div class="bub-in">
+      ${catchText ? `<div class="catch" style="font-size:${catchPt}pt;${hasEn ? '' : 'white-space:normal;overflow-wrap:anywhere;max-height:10.4mm'}">${esc(catchText.replace(/\n/g,' '))}</div>` : ''}
+      ${hasEn ? `<div class="en" style="font-size:${enPt}pt">${esc(p.en)}</div>` : ''}
+    </div>` : ''}
+    ${p.brand ? `<div class="maker" style="font-size:${makerPt}pt">${esc(p.brand)}</div>` : ''}
+    <div class="nmrow">${p.star ? '<span class="star">★</span>' : ''}<span class="name" style="font-size:${namePt}pt">${esc(nameText)}</span>${mark}</div>
+    <div class="prrow">${volText ? `<span class="vol">${esc(volText)}</span>` : ''}<span class="num" style="font-size:${pricePt}pt">${esc(priceText)}</span><span class="zei">（税込）</span></div>
+    <div class="dash"></div>
+    <div class="lower">
+      ${desc ? `<div class="desc" style="font-size:${descPt}pt;width:${descW}">${esc(desc)}</div>` : ''}
+      ${al}
+      ${pills.length ? `<div class="pills">${pills.join('')}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+/* 縮小プレビュー（中身は実寸mmのまま、見た目だけ縮める） */
+function scaledBox(innerHtml, wMm, hMm, maxW){
+  const s = Math.min(1, maxW / (wMm * MM));
+  return `<div class="pv-wrap" style="width:${(wMm*MM*s).toFixed(1)}px;height:${(hMm*MM*s).toFixed(1)}px"><div class="scaled" style="transform:scale(${s.toFixed(4)})">${innerHtml}</div></div>`;
+}
+
+/* ========== ① 入力フォーム ========== */
+function renderEditor(){
+  const p = draft;
+  const exists = db.products.some(x => x.id === p.id);
+  const saved = db.products.find(x => x.id === p.id);
+  $('#editTitle').textContent = exists ? '保存した値札を編集中' : '新しい値札';
+  $('#editBanner').innerHTML = exists ? `<div class="warn" style="margin:0 0 8px">いま「<b>${esc(saved.name)}</b>」を編集中です。「上書き保存」すると、この値札が書きかわります。<br>別の商品の値札を作るときは「＋ 新しく作る」を押してください。</div>` : '';
+  $('#btnSave').textContent = exists ? '上書き保存' : '保存する';
+  $('#btnSaveAsNew').style.display = exists ? '' : 'none';
+  const srcOpts = ['', '裏面表示', '協会EC', 'メーカー公式サイト'].map(s => `<option value="${s}" ${p.source===s?'selected':''}>${s || '（えらんでください）'}</option>`).join('');
+  $('#editor').innerHTML = `
+    <label class="f">ひとこと（吹き出しの大きな文字）<small>20文字くらいまで</small></label>
+    <input type="text" data-k="catch" value="${esc(p.catch)}" placeholder="例：ごはんに、だし屋のおかか。">
+    <div class="hint" id="c-catch"></div>
+    <div class="hint">「おうちでどう使うか」が浮かぶ一文がおすすめ。</div>
+    <div id="w-catch"></div>
+
+    <label class="f">英語のひとこと<small>任意・吹き出しの小さな文字</small></label>
+    <input type="text" data-k="en" value="${esc(p.en)}" placeholder="例：Bonito flake rice topping, Kyoto">
+    <div id="w-en"></div>
+
+    <label class="f">産地・メーカー<small>任意・商品名の上の小さな文字</small></label>
+    <input type="text" data-k="brand" value="${esc(p.brand)}" placeholder="例：京都・〇〇商店">
+    <div class="hint">製造者と販売者が違う商品では「〇〇がつくった」と書かないでください。</div>
+    <div id="w-brand"></div>
+
+    <label class="f">商品名<span class="req">必須</span></label>
+    <input type="text" data-k="name" value="${esc(p.name)}" placeholder="例：かつおしぐれ（ふりかけ）">
+    <label class="check ${p.star?'done':''}"><input type="checkbox" data-k="star" ${p.star?'checked':''}> 商品名の前に ★ を付ける</label>
+    <div id="w-name"></div>
+
+    <label class="f">説明文<small>点線の下・4行（約100文字）まで。改行できます</small></label>
+    <textarea data-k="desc" rows="4" placeholder="例：〇〇の△△を合わせたふりかけ。ちりめん、ごま入り。&#10;ごはんやおにぎりに。開封後は冷蔵庫で。">${esc(p.desc)}</textarea>
+    <div class="hint" id="c-desc"></div>
+    <div id="w-desc"></div>
+
+    <label class="f">価格・内容量をどこから写しましたか？</label>
+    <select data-k="source">${srcOpts}</select>
+
+    <label class="f">規格・内容量・価格<small>規格違いは「＋規格を追加」で別の値札になります</small></label>
+    <div id="variants">${p.variants.map((v,i) => variantHtml(v,i)).join('')}</div>
+    <button class="btn small" id="addVariant" style="margin-top:10px">＋ 規格を追加（例：10食箱）</button>
+
+    <label class="f">アレルゲン（特定原材料等）</label>
+    <div class="radios" data-radio="allergenMode">
+      ${AL_MODES.map(([k,t]) => `<label class="${p.allergenMode===k?'on':''}"><input type="radio" name="almode" value="${k}" ${p.allergenMode===k?'checked':''}> ${t}</label>`).join('')}
+    </div>
+    <div id="alPick" style="${p.allergenMode==='list'?'':'display:none'}">
+      <div class="agroup">表示が義務の9品目</div>
+      <div class="agrid">${AL_REQ.map(a => alBox(a)).join('')}</div>
+      <div class="agroup">表示が推奨の20品目</div>
+      <div class="agrid">${AL_REC.map(a => alBox(a)).join('')}</div>
+    </div>
+    <label class="f">アレルゲンの補足<small>任意・裏面にある注意書きなど</small></label>
+    <input type="text" data-k="allergenNote" value="${esc(p.allergenNote)}" placeholder="例：本品製造工場では、えびを含む製品を製造しています">
+    <div id="w-allergenNote"></div>
+    <label class="check ${p.allergenChecked?'done':''}" id="alCheckWrap" style="${(p.allergenMode==='hide'||p.allergenMode==='back')?'display:none':''}">
+      <input type="checkbox" data-k="allergenChecked" ${p.allergenChecked?'checked':''}> 裏面表示と見比べましたか？（アレルゲン）
+    </label>
+
+    <label class="f">保存方法</label>
+    <div class="radios" data-radio="storage">
+      ${STORAGE_OPTS.map(o => `<label class="${p.storage===o?'on':''}"><input type="radio" name="storage" value="${esc(o)}" ${p.storage===o?'checked':''}> ${o || '表示しない'}</label>`).join('')}
+      <label class="${p.storage==='other'?'on':''}"><input type="radio" name="storage" value="other" ${p.storage==='other'?'checked':''}> その他</label>
+    </div>
+    <input type="text" data-k="storageText" value="${esc(p.storageText)}" placeholder="例：開封後は冷蔵" style="margin-top:6px;${p.storage==='other'?'':'display:none'}" id="storageText">
+
+    <label class="f">オプション</label>
+    <label class="check ${p.mark?'done':''}"><input type="checkbox" data-k="mark" ${p.mark?'checked':''}> マタニティフード認定マークを表示する</label>
+  `;
+  updateLive();
+}
+function variantHtml(v, i){
+  return `<div class="variant" data-vi="${i}">
+    <div class="vhead"><span>規格 ${i+1}</span>${draft.variants.length > 1 ? `<button class="btn small danger" data-delv="${i}">この規格を消す</button>` : ''}</div>
+    <div class="vgrid">
+      <div><label>規格名<small style="font-weight:normal">（任意）</small></label><input type="text" data-v="label" value="${esc(v.label)}" placeholder="例：1食／10食箱"></div>
+      <div><label>内容量</label><input type="text" data-v="volume" value="${esc(v.volume)}" placeholder="例：150g（15g×10食）"></div>
+      <div><label>価格（税込・円）</label><input type="text" inputmode="numeric" data-v="price" value="${esc(v.price)}" placeholder="例：1280"></div>
+    </div>
+    <label class="check ${v.checked?'done':''}"><input type="checkbox" data-v="checked" ${v.checked?'checked':''}> 裏面表示と見比べましたか？（内容量・価格）</label>
+  </div>`;
+}
+function alBox(a){
+  const on = (draft.allergens || []).includes(a);
+  return `<label class="${on?'on':''}"><input type="checkbox" data-al="${esc(a)}" ${on?'checked':''}> ${esc(a)}</label>`;
+}
+
+function markDirty(){ dirty = true; persistDraft(); $('#saveState').textContent = '※まだ保存していない変更があります'; }
+
+function onEditorInput(e){
+  const el = e.target;
+  const p = draft;
+  if(el.dataset.k){
+    const k = el.dataset.k;
+    if(k === 'allergenChecked' || k === 'mark' || k === 'star' || k === 'showTax'){ p[k] = el.checked; el.closest('.check').classList.toggle('done', el.checked); }
+    else p[k] = el.value;
+  }else if(el.dataset.v){
+    const i = Number(el.closest('.variant').dataset.vi);
+    const v = p.variants[i];
+    if(el.dataset.v === 'checked'){ v.checked = el.checked; el.closest('.check').classList.toggle('done', el.checked); }
+    else v[el.dataset.v] = el.value;
+  }else if(el.dataset.al){
+    const a = el.dataset.al;
+    const set = new Set(p.allergens || []);
+    el.checked ? set.add(a) : set.delete(a);
+    p.allergens = [...set];
+    el.closest('label').classList.toggle('on', el.checked);
+  }else if(el.name === 'tax'){
+    p.tax = Number(el.value);
+    $$('[data-radio=tax] label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+  }else if(el.name === 'storage'){
+    p.storage = el.value;
+    $$('[data-radio=storage] label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+    $('#storageText').style.display = el.value === 'other' ? '' : 'none';
+  }else if(el.name === 'almode'){
+    p.allergenMode = el.value;
+    $$('[data-radio=allergenMode] label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked));
+    $('#alPick').style.display = el.value === 'list' ? '' : 'none';
+    $('#alCheckWrap').style.display = (el.value === 'hide' || el.value === 'back') ? 'none' : '';
+  }else return;
+  markDirty();
+  updateLive();
+}
+
+function updateLive(){
+  const p = draft;
+  $('#w-name').innerHTML = warnHtml(ngCheck(p.name));
+  $('#w-catch').innerHTML = warnHtml(ngCheck(p.catch));
+  $('#w-brand').innerHTML = warnHtml(ngCheck(p.brand));
+  $('#w-en').innerHTML = warnHtml(ngCheck(p.en));
+  $('#w-desc').innerHTML = warnHtml(ngCheck(p.desc));
+  const dl = [...(p.desc || '').replace(/\n/g,'')].length;
+  $('#c-desc').textContent = `${dl}文字` + (dl > 100 ? '（長めです。文字が小さくなります）' : '');
+  $('#w-allergenNote').innerHTML = warnHtml(ngCheck(p.allergenNote));
+  const len = [...(p.catch || '').replace(/\n/g,'')].length;
+  $('#c-catch').textContent = `${len}文字` + (len > 20 ? '（長めです。文字が小さくなります）' : '');
+  renderPreview();
+}
+function renderPreview(){
+  const box = $('#preview');
+  const w = Math.max(200, box.clientWidth - 24);
+  box.innerHTML = draft.variants.map((v, i) =>
+    `<div class="pv-item"><div class="pv-cap">規格 ${i+1}${v.label ? '：' + esc(v.label) : ''}</div>${scaledBox(tagHtml(draft, v), TAG_W, TAG_H, Math.min(w, 520))}</div>`
+  ).join('');
+}
+
+function saveDraft(asNew){
+  if(asNew === true){
+    draft.id = uid(); draft.variants.forEach(v => { v.id = uid(); v.checked = false; }); draft.allergenChecked = false;
+  }
+  const p = draft;
+  if(!p.name.trim()){ alert('商品名を入れてください。'); return false; }
+  const old = db.products.find(x => x.id === p.id);
+  if(old && old.name !== p.name && !confirm(`保存済みの「${old.name}」が「${p.name}」に書きかわります。\n\n別の値札として残したいときは「キャンセル」を押して、「別の値札として保存」を使ってください。\n\n書きかえてよいですか？`)) return false;
+  p.variants.forEach(v => v.price = priceNum(v.price));
+  p.updatedAt = Date.now();
+  const idx = db.products.findIndex(x => x.id === p.id);
+  const copy = clone(p);
+  if(idx >= 0) db.products[idx] = copy; else db.products.unshift(copy);
+  if(!persist()) return false;
+  dirty = false; persistDraft();
+  $('#saveState').textContent = '保存しました';
+  renderEditor();
+  const un = uncheckedCount(p), ng = productWarnings(p).length;
+  toast('保存しました' + (un ? `（未確認 ${un}件）` : ''));
+  if(ng) setTimeout(() => toast(`表現の注意が${ng}件あります`), 1900);
+  return true;
+}
+function startNew(){
+  if(dirty && !confirm('保存していない変更があります。破棄して新しく作りますか？')) return;
+  draft = newProduct(); dirty = false; persistDraft();
+  $('#saveState').textContent = '';
+  renderEditor();
+  window.scrollTo(0,0);
+}
+
+/* ========== ② リスト ========== */
+function renderList(){
+  const q = nfkc($('#listSearch').value).toLowerCase();
+  const items = db.products.filter(p => !q || nfkc(p.name + ' ' + p.brand).toLowerCase().includes(q));
+  if(!db.products.length){ $('#list').innerHTML = '<p class="muted">まだ保存した値札はありません。「① 値札をつくる」から作ってください。</p>'; return; }
+  $('#list').innerHTML = items.map(p => {
+    const un = uncheckedCount(p), ng = productWarnings(p).length;
+    const vs = p.variants.map(v => `${esc(v.label || v.volume || '—')}：${fmtPrice(v.price)}円`).join('／');
+    return `<div class="list-item">
+      <div style="min-width:0;flex:1 1 280px">
+        <div class="nm">${esc(p.name)}</div>
+        <div class="muted">${esc(p.brand)}${p.brand ? '｜' : ''}${vs}</div>
+        <div>${un ? `<span class="badge y">裏面と未確認 ${un}</span>` : '<span class="badge g">確認済み</span>'}${ng ? `<span class="badge r">表現の注意 ${ng}</span>` : ''}${p.mark ? '<span class="badge g">認定マーク</span>' : ''}</div>
+      </div>
+      <div class="row">
+        <button class="btn small primary" data-edit="${p.id}">編集</button>
+        <button class="btn small" data-dup="${p.id}">複製</button>
+        <button class="btn small danger" data-del="${p.id}">削除</button>
+      </div>
+    </div>`;
+  }).join('') || '<p class="muted">見つかりませんでした。</p>';
+}
+function onListClick(e){
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.edit){
+    if(dirty && draft.id !== b.dataset.edit && !confirm('編集中の内容が保存されていません。破棄して開きますか？')) return;
+    draft = clone(db.products.find(p => p.id === b.dataset.edit));
+    if(!draft.color) draft.color = { custom: false, main: db.settings.main, accent: db.settings.accent };
+    dirty = false; persistDraft(); $('#saveState').textContent = '';
+    renderEditor(); showTab('edit');
+  }else if(b.dataset.dup){
+    const src = db.products.find(p => p.id === b.dataset.dup);
+    const c = clone(src); c.id = uid(); c.name = src.name + '（コピー）'; c.updatedAt = Date.now();
+    c.variants.forEach(v => { v.id = uid(); v.checked = false; }); c.allergenChecked = false;
+    db.products.splice(db.products.indexOf(src) + 1, 0, c); persist(); renderList(); toast('複製しました（確認チェックは外れています）');
+  }else if(b.dataset.del){
+    const p = db.products.find(x => x.id === b.dataset.del);
+    if(!confirm(`「${p.name}」を削除しますか？元に戻せません。`)) return;
+    db.products = db.products.filter(x => x.id !== p.id); persist(); renderList(); toast('削除しました');
+  }
+}
+
+/* ========== ③ 印刷 ========== */
+function allTagItems(){ return db.products.flatMap(p => p.variants.map(v => ({ p, v }))); }
+function renderPrintList(){
+  const q = nfkc($('#printSearch').value).toLowerCase();
+  const items = allTagItems().filter(({p}) => !q || nfkc(p.name + ' ' + p.brand).toLowerCase().includes(q));
+  if(!db.products.length){ $('#printList').innerHTML = '<p class="muted">保存した値札がありません。</p>'; renderSheets(); return; }
+  $('#printList').innerHTML = items.map(({p, v}) => {
+    const n = printQty[v.id] || 0;
+    const ok = v.checked && (p.allergenMode === 'hide' || p.allergenMode === 'back' || p.allergenChecked);
+    return `<div class="list-item">
+      <div style="flex:1 1 220px;min-width:0">
+        <div class="nm" style="font-size:16px">${esc(p.name)}</div>
+        <div class="muted">${esc(v.label || '')}${v.label && v.volume ? '｜' : ''}${esc(v.volume || '')}｜${fmtPrice(v.price)}円</div>
+        ${ok ? '' : '<span class="badge y">裏面と未確認</span>'}${v.price === '' ? '<span class="badge r">価格なし</span>' : ''}
+      </div>
+      <div class="qty" data-q="${v.id}"><button data-d="-1">－</button><input type="number" min="0" max="99" value="${n}"><button data-d="1">＋</button></div>
+    </div>`;
+  }).join('');
+  renderSheets();
+}
+function selectedTags(){
+  const out = [];
+  for(const {p, v} of allTagItems()){ const n = printQty[v.id] || 0; for(let i = 0; i < n; i++) out.push({p, v}); }
+  return out;
+}
+function buildSheets(tags, start, cut){
+  const per = 8;
+  const total = tags.length + (start - 1);
+  const pages = Math.max(1, Math.ceil(total / per));
+  let html = '';
+  for(let pg = 0; pg < pages; pg++){
+    let cells = '';
+    for(let i = 0; i < per; i++){
+      const idx = pg * per + i - (start - 1);
+      const col = i % 2, row = Math.floor(i / 2);
+      const pos = `left:${col*TAG_W}mm;top:${row*TAG_H}mm`;
+      if(idx >= 0 && idx < tags.length) cells += `<div class="cell" style="${pos}">${tagHtml(tags[idx].p, tags[idx].v)}</div>`;
+    }
+    let lines = '';
+    if(cut){
+      lines += '<div class="cut-v"></div>';
+      for(let r = 1; r <= 4; r++) lines += `<div class="cut-h" style="top:${r*TAG_H}mm"></div>`;
+    }
+    html += `<div class="sheet">${cells}${lines}</div>`;
+  }
+  return { html, pages };
+}
+function renderSheets(){
+  const tags = selectedTags();
+  const start = Number($('#startPos').value || 1);
+  const cut = $('#cutLines').checked;
+  const { html, pages } = buildSheets(tags, start, cut);
+  $('#sheetInfo').textContent = tags.length ? `値札 ${tags.length}枚 → A4 ${pages}枚` : '左で枚数を入れると、ここにA4のならびが出ます。';
+  const box = $('#sheetPreview');
+  const w = Math.min(480, Math.max(220, box.clientWidth));
+  if(!tags.length){ box.innerHTML = ''; }
+  else{
+    const tmp = document.createElement('div'); tmp.innerHTML = html;
+    box.innerHTML = [...tmp.children].map((s, i) => `<div class="sheet-pv"><div class="pv-cap muted">A4 ${i+1}枚目</div>${scaledBox(s.outerHTML, 210, 296.5, w)}</div>`).join('');
+  }
+  const un = new Set(tags.filter(({p, v}) => !(v.checked && (p.allergenMode === 'hide' || p.allergenMode === 'back' || p.allergenChecked))).map(t => t.v.id)).size;
+  const ng = new Set(tags.filter(({p}) => productWarnings(p).length).map(t => t.p.id)).size;
+  const msgs = [];
+  if(un) msgs.push(`裏面表示との確認が済んでいない値札が ${un}種類 あります。`);
+  if(ng) msgs.push(`表現の注意がある商品が ${ng}件 あります。`);
+  const pw = $('#printWarn');
+  pw.style.display = msgs.length ? '' : 'none';
+  pw.innerHTML = msgs.length ? '⚠ ' + msgs.join('<br>⚠ ') + '<br>（このまま印刷もできます）' : '';
+}
+function doPrint(html, landscape){
+  $('#pageStyle').textContent = `@page { size: ${landscape ? '297mm 210mm' : '210mm 297mm'}; margin: 0; }`;
+  $('#printArea').innerHTML = html;
+  setTimeout(() => window.print(), 50);
+}
+function printTags(){
+  const tags = selectedTags();
+  if(!tags.length){ alert('印刷する値札の枚数を入れてください。'); return; }
+  const { html } = buildSheets(tags, Number($('#startPos').value || 1), $('#cutLines').checked);
+  doPrint(html, false);
+}
+function printCalib(){
+  const html = `<div class="sheet" style="font-family:var(--font)">
+    <div style="position:absolute;left:55mm;top:40mm;width:100mm;height:100mm;border:.3mm solid #000"></div>
+    <div style="position:absolute;left:55mm;top:145mm;width:100mm;font-size:12pt;text-align:center">この四角が「たて100mm・よこ100mm」なら正しい大きさで印刷されています。</div>
+    <div style="position:absolute;left:55mm;top:165mm;width:100mm;font-size:10pt;line-height:1.6">ずれている場合：印刷画面の「倍率」を100%（実際のサイズ）に、「ページに合わせる」をOFFにしてください。</div>
+    <div style="position:absolute;left:0;top:200mm;width:105mm;height:74mm;border:.3mm dashed #999;display:flex;align-items:center;justify-content:center;font-size:11pt">値札1枚分（105×74mm）</div>
+  </div>`;
+  doPrint(html, false);
+}
+
+/* ========== CSV ========== */
+let csvParsed = null;
+function parseCSV(text){
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/)[0] || '';
+  const d = first.includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], f = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){
+      if(c === '"'){ if(text[i+1] === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    }else{
+      if(c === '"' && f === '') q = true;
+      else if(c === d){ row.push(f); f = ''; }
+      else if(c === '\n'){ row.push(f); rows.push(row); row = []; f = ''; }
+      else if(c !== '\r') f += c;
+    }
+  }
+  if(f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+const COLS = [['en',/英語/],['brand',/産地|ブランド|メーカー/],['name',/商品名/],['catch',/ひとこと|キャッチ/],['desc',/説明/],['storage',/保存/],['label',/規格/],['volume',/内容量|容量/],['price',/価格|売価|税込/],['tax',/税率/],['allergens',/アレルゲン|特定原材料|アレルギー/],['mark',/認定|マーク/]];
+function csvToProducts(rows){
+  let map = {};
+  const head = rows[0] || [];
+  head.forEach((h, i) => {
+    const t = nfkc(h);
+    for(const [k, re] of COLS){ if(!(k in map) && re.test(t)){ map[k] = i; break; } }
+  });
+  let body = rows;
+  if('name' in map) body = rows.slice(1);
+  else{ map = {}; ['catch','en','brand','name','label','volume','price','tax','desc','allergens','storage','mark'].forEach((k, i) => map[k] = i); }
+  const get = (r, k) => (k in map ? String(r[map[k]] ?? '').trim() : '');
+  const groups = new Map();
+  const report = [];
+  body.forEach((r, ri) => {
+    const name = get(r, 'name');
+    const notes = [];
+    if(!name){ report.push({ row: ri + 1, skip: true, notes: ['商品名が空なので読み込みません'] }); return; }
+    const taxRaw = nfkc(get(r, 'tax'));
+    let tax = 8;
+    if(/10/.test(taxRaw)) tax = 10; else if(/8/.test(taxRaw)) tax = 8; else notes.push('税率が空→8%にしました');
+    const alRaw = nfkc(get(r, 'allergens'));
+    let alMode = 'list', als = [], unknown = [];
+    if(!alRaw){ alMode = 'back'; notes.push('アレルゲンが空→「裏面をご確認ください」にしました'); }
+    else if(/^(なし|無し|無|-|ー|―)$/.test(alRaw)) alMode = 'none';
+    else{
+      alRaw.split(/[・、,，\/\s]+/).filter(Boolean).forEach(tk => {
+        const t = AL_SYN[tk] || tk;
+        if(AL_ALL.includes(t)) als.push(t); else unknown.push(tk);
+      });
+      if(unknown.length) notes.push('一覧にない品目→補足欄に入れました：' + unknown.join('・'));
+    }
+    const price = priceNum(get(r, 'price'));
+    if(price === '') notes.push('価格が空です');
+    const mark = /あり|有|on|true|^1$|○|〇/i.test(nfkc(get(r, 'mark')));
+    const brand = get(r, 'brand'), ctc = get(r, 'catch'), en = get(r, 'en'), desc = get(r, 'desc').replace(/\\n/g, '\n');
+    const stRaw = get(r, 'storage');
+    let storage = '常温保存', storageText = '';
+    if(stRaw === '') storage = '常温保存';
+    else if(/^(なし|無し|-)$/.test(stRaw)) storage = '';
+    else if(STORAGE_OPTS.includes(stRaw)) storage = stRaw;
+    else { storage = 'other'; storageText = stRaw; }
+    const key = [brand, name, ctc, en, desc, storage, storageText, tax, alMode, als.join('・'), unknown.join('・')].join('|');
+    if(!groups.has(key)){
+      const p = newProduct();
+      Object.assign(p, { brand, name, catch: ctc, en, desc, storage, storageText, tax, allergenMode: alMode, allergens: als, allergenNote: unknown.length ? '（' + unknown.join('・') + '）' : '', mark, source: '' });
+      p.variants = [];
+      groups.set(key, p);
+    }
+    const v = newVariant(); v.label = get(r, 'label'); v.volume = get(r, 'volume'); v.price = price;
+    groups.get(key).variants.push(v);
+    const ng = ngCheck([name, ctc, en, brand, desc].join(' '));
+    if(ng.length) notes.push('表現の注意：' + ng.map(h => h.w).join('・'));
+    report.push({ row: ri + 1, name, label: v.label, volume: v.volume, price, tax, al: alMode === 'list' ? als.join('・') : (alMode === 'none' ? 'なし' : '裏面'), notes });
+  });
+  return { products: [...groups.values()], report };
+}
+function showCsvResult(){
+  const text = $('#csvText').value;
+  if(!text.trim()){ alert('貼り付けるか、CSVファイルを選んでください。'); return; }
+  csvParsed = csvToProducts(parseCSV(text));
+  const r = csvParsed.report;
+  const nTags = csvParsed.products.reduce((a, p) => a + p.variants.length, 0);
+  $('#csvResult').innerHTML = `
+    <p><b>商品 ${csvParsed.products.length}件・値札 ${nTags}枚</b> を読み込めます。取り込んだ値札は「裏面と未確認」になります。</p>
+    <div class="scroll"><table class="t"><tr><th>行</th><th>商品名</th><th>規格</th><th>内容量</th><th>価格</th><th>税率</th><th>アレルゲン</th><th>メモ</th></tr>
+    ${r.map(x => x.skip ? `<tr><td>${x.row}</td><td colspan="7" style="color:#b3261e">${esc(x.notes.join(' '))}</td></tr>` :
+      `<tr><td>${x.row}</td><td>${esc(x.name)}</td><td>${esc(x.label)}</td><td>${esc(x.volume)}</td><td>${x.price === '' ? '—' : fmtPrice(x.price)}</td><td>${x.tax}%</td><td>${esc(x.al)}</td><td>${x.notes.length ? `<span style="background:#fff6c7">${esc(x.notes.join('／'))}</span>` : ''}</td></tr>`).join('')}
+    </table></div>
+    <div class="row" style="margin-top:10px"><button class="btn primary big" id="btnCsvImport">取り込む</button></div>`;
+}
+function importCsv(){
+  if(!csvParsed || !csvParsed.products.length) return;
+  db.products = [...csvParsed.products.map(p => (p.updatedAt = Date.now(), p)), ...db.products];
+  if(!persist()) return;
+  toast(`${csvParsed.products.length}件 取り込みました`);
+  csvParsed = null; $('#csvResult').innerHTML = ''; $('#csvText').value = '';
+  showTab('list');
+}
+function downloadText(name, text, type){
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function downloadTemplate(){
+  const rows = [
+    ['ひとこと','英語のひとこと','産地・メーカー','商品名','規格','内容量','価格（税込）','税率','説明文','アレルゲン','保存方法','認定マーク'],
+    ['忙しい朝、お湯を注ぐだけの一杯に','Vegetable soup, just add hot water','長野・サンプル食品','やさしい野菜スープ','1食','15g','280','8','国産の玉ねぎとにんじんを使ったスープです。\\nマグカップにお湯を注ぐだけ。','小麦・乳成分・大豆','常温保存','なし'],
+    ['忙しい朝、お湯を注ぐだけの一杯に','Vegetable soup, just add hot water','長野・サンプル食品','やさしい野菜スープ','10食箱','150g（15g×10食）','2480','8','国産の玉ねぎとにんじんを使ったスープです。\\nマグカップにお湯を注ぐだけ。','小麦・乳成分・大豆','常温保存','なし'],
+  ];
+  const csv = rows.map(r => r.map(c => /[",\n]/.test(c) ? '"' + c.replace(/"/g,'""') + '"' : c).join(',')).join('\r\n');
+  downloadText('値札ひな形.csv', '﻿' + csv, 'text/csv');
+}
+
+/* ========== 設定 ========== */
+function renderSettings(){
+  $('#setMain').value = db.settings.main; $('#setAccent').value = db.settings.accent;
+  $('#swatches').innerHTML = SWATCHES.map(([m, a]) => `<button data-sw="${m},${a}" title="${m} / ${a}"><span style="background:${m}"></span><span style="background:${a}"></span></button>`).join('');
+  $('#markPv').innerHTML = db.settings.markImg ? `<img src="${db.settings.markImg}" style="height:60px;border:1px solid #ddd;padding:4px;background:#fff">` : '<span class="muted">未登録（文字の仮マークを表示中）</span>';
+  let size = 0; try{ size = (localStorage.getItem(KEY) || '').length; }catch(e){}
+  $('#storageInfo').textContent = `保存している値札：${db.products.length}件（データ量 約${Math.ceil(size / 1024)}KB）`;
+}
+function resizeImage(file, maxPx){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const img = new Image(); img.onload = () => {
+      const s = Math.min(1, maxPx / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/png'));
+    }; img.onerror = rej; img.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+
+/* ========== タブ・イベント ========== */
+function showTab(name){
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $$('section.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + name));
+  if(name === 'edit') renderPreview();
+  if(name === 'list') renderList();
+  if(name === 'print') renderPrintList();
+  if(name === 'settings') renderSettings();
+  window.scrollTo(0, 0);
+}
+
+function init(){
+  load();
+  $('#startPos').innerHTML = Array.from({length: 8}, (_, i) => `<option value="${i+1}">${i+1}枚目（${['左上','右上','左2段目','右2段目','左3段目','右3段目','左下','右下'][i]}）から</option>`).join('');
+  renderEditor();
+  if(dirty) $('#saveState').textContent = '※前回の保存していない入力を復元しました';
+
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) showTab(b.dataset.tab); });
+  const ed = $('#editor');
+  ed.addEventListener('input', onEditorInput);
+  ed.addEventListener('click', e => {
+    if(e.target.id === 'addVariant'){
+      draft.variants.push(newVariant()); markDirty(); renderEditor(); toast('規格を追加しました');
+    }
+    const d = e.target.dataset && e.target.dataset.delv;
+    if(d !== undefined){ if(confirm('この規格を消しますか？')){ draft.variants.splice(Number(d), 1); markDirty(); renderEditor(); } }
+  });
+  $('#btnNew').addEventListener('click', startNew);
+  $('#btnSave').addEventListener('click', () => saveDraft());
+  $('#btnSaveAsNew').addEventListener('click', () => { if(saveDraft(true)) toast('別の値札として保存しました（確認チェックは外れています）'); });
+  $('#btnSaveNext').addEventListener('click', () => {
+    if(saveDraft()){ draft = newProduct(); dirty = false; persistDraft(); renderEditor(); window.scrollTo(0,0); setTimeout(() => toast('保存しました。次の値札を入力できます'), 50); }
+  });
+  $('#btnSavePrint').addEventListener('click', () => {
+    if(saveDraft()){ draft.variants.forEach(v => { if(!printQty[v.id]) printQty[v.id] = 1; }); showTab('print'); }
+  });
+
+  $('#listSearch').addEventListener('input', renderList);
+  $('#list').addEventListener('click', onListClick);
+
+  $('#printSearch').addEventListener('input', renderPrintList);
+  $('#printList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-d]'); if(!b) return;
+    const wrap = b.closest('[data-q]'); const id = wrap.dataset.q;
+    printQty[id] = Math.max(0, Math.min(99, (printQty[id] || 0) + Number(b.dataset.d)));
+    wrap.querySelector('input').value = printQty[id]; renderSheets();
+  });
+  $('#printList').addEventListener('input', e => {
+    const wrap = e.target.closest('[data-q]'); if(!wrap) return;
+    printQty[wrap.dataset.q] = Math.max(0, Math.min(99, parseInt(nfkc(e.target.value), 10) || 0)); renderSheets();
+  });
+  $('#selAll').addEventListener('click', () => { allTagItems().forEach(({v}) => printQty[v.id] = 1); renderPrintList(); });
+  $('#selNone').addEventListener('click', () => { Object.keys(printQty).forEach(k => printQty[k] = 0); renderPrintList(); });
+  $('#startPos').addEventListener('change', renderSheets);
+  $('#cutLines').addEventListener('change', renderSheets);
+  $('#btnPrint').addEventListener('click', printTags);
+  $('#btnCalib').addEventListener('click', printCalib);
+
+  $('#btnTemplate').addEventListener('click', downloadTemplate);
+  $('#csvFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if(!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      let t = fr.result;
+      // 文字化け（Shift_JISのCSV）対策
+      if(t.includes('�')){ const fr2 = new FileReader(); fr2.onload = () => { $('#csvText').value = fr2.result; showCsvResult(); }; fr2.readAsText(f, 'shift_jis'); return; }
+      $('#csvText').value = t; showCsvResult();
+    };
+    fr.readAsText(f, 'utf-8'); e.target.value = '';
+  });
+  $('#btnCsvParse').addEventListener('click', showCsvResult);
+  $('#csvResult').addEventListener('click', e => { if(e.target.id === 'btnCsvImport') importCsv(); });
+
+  $('#setMain').addEventListener('input', e => { db.settings.main = e.target.value; persist(); });
+  $('#setAccent').addEventListener('input', e => { db.settings.accent = e.target.value; persist(); });
+  $('#swatches').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    const [m, a] = b.dataset.sw.split(','); db.settings.main = m; db.settings.accent = a; persist(); renderSettings(); toast('色を変えました');
+  });
+  $('#markFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; if(!f) return;
+    try{ db.settings.markImg = await resizeImage(f, 400); persist(); renderSettings(); toast('マークを登録しました'); }
+    catch(err){ alert('画像を読み込めませんでした。'); }
+    e.target.value = '';
+  });
+  $('#markClear').addEventListener('click', () => { db.settings.markImg = ''; persist(); renderSettings(); });
+  $('#btnExport').addEventListener('click', () => {
+    const d = new Date(); const ymd = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
+    downloadText(`値札バックアップ_${ymd}.json`, JSON.stringify(db), 'application/json');
+  });
+  $('#importFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if(!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try{
+        const d = JSON.parse(fr.result);
+        if(!Array.isArray(d.products)) throw new Error();
+        if(!confirm(`バックアップの値札 ${d.products.length}件を読み込みます。今ある値札（${db.products.length}件）は置き換わります。よろしいですか？`)) return;
+        db.products = d.products; Object.assign(db.settings, d.settings || {}); persist(); renderSettings(); toast('読み込みました');
+      }catch(err){ alert('このファイルは読み込めませんでした。'); }
+    };
+    fr.readAsText(f); e.target.value = '';
+  });
+  $('#btnWipe').addEventListener('click', () => {
+    if(!confirm('保存した値札をすべて消します。元に戻せません。先にバックアップを書き出しましたか？')) return;
+    db.products = []; persist(); renderSettings(); toast('すべて消しました');
+  });
+
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+    if($('#tab-edit').classList.contains('on')) renderPreview();
+    if($('#tab-print').classList.contains('on')) renderSheets();
+  }, 150); });
+  window.addEventListener('beforeunload', e => { if(dirty){ e.preventDefault(); e.returnValue = ''; } });
+}
+init();
+</script>
+</body>
+</html>
